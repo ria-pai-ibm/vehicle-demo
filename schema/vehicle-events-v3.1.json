@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "vehicle-events-v3.1",
+  "title": "SiriusXM Vehicle Telemetry Event — Schema v3.1",
+  "description": "Lenient schema used in production prior to PR #1042. Supports ICE, HEV, and PHEV vehicle types.",
+  "type": "object",
+  "required": ["vehicle_id", "vehicle_type", "timestamp", "gps"],
+  "additionalProperties": true,
+  "properties": {
+    "vehicle_id": {
+      "type": "string",
+      "description": "Unique vehicle identifier (VIN-based)"
+    },
+    "vehicle_type": {
+      "type": "string",
+      "enum": ["ICE", "HEV", "PHEV"],
+      "description": "Vehicle powertrain type. PHEV = Plug-in Hybrid Electric Vehicle."
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 event timestamp (UTC)"
+    },
+    "gps": {
+      "type": "object",
+      "required": ["lat", "lon"],
+      "properties": {
+        "lat": { "type": "number" },
+        "lon": { "type": "number" },
+        "accuracy_m": { "type": "number" }
+      }
+    },
+    "speed_kmh": {
+      "type": "number",
+      "description": "Current vehicle speed in km/h"
+    },
+    "battery_voltage_mv": {
+      "type": "integer",
+      "description": "12V battery voltage in millivolts. Present on HEV and PHEV vehicles."
+    },
+    "phev_charge_level_pct": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "PHEV high-voltage battery charge level (0–100%). PHEV only."
+    },
+    "engine_state": {
+      "type": "string",
+      "enum": ["off", "on", "remote_start"],
+      "description": "Current engine state"
+    },
+    "odometer_km": {
+      "type": "number",
+      "description": "Odometer reading in km"
+    },
+    "signal_strength_dbm": {
+      "type": "integer",
+      "description": "Cellular signal strength in dBm"
+    }
+  }
+}
