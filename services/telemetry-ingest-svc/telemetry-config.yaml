@@ -1,0 +1,45 @@
+# SiriusXM Connected Vehicle — Telemetry Ingest Service Configuration
+# Last updated: 2025-06-30 (v3.2 migration — PR #1042)
+
+service:
+  name: telemetry-ingest-svc
+  version: "3.2.0"
+  environment: production
+  region: us-east-1
+
+schema:
+  version: v3.2                  # CHANGED: was v3.1
+  strict_field_validation: true  # CHANGED: was false (lenient)
+
+supported_vehicle_types:
+  - ICE                          # Internal Combustion Engine
+  - HEV                          # Hybrid Electric Vehicle
+  # PHEV removed — EV migration prep
+
+pipeline:
+  max_lag_ms: 1000               # SLA threshold — alert if exceeded
+  dead_letter_queue_capacity: 10000
+  retry_attempts: 3
+  batch_size: 500
+
+alert_suppression:
+  missing_gps: true              # ADDED — suppresses alerts when GPS coords are absent
+  low_battery: false
+  signal_loss: false
+
+downstream_services:
+  - name: vehicle-command-svc
+    endpoint: http://vehicle-command-svc.connected-vehicle.svc.cluster.local
+    timeout_ms: 500
+  - name: emergency-response-svc
+    endpoint: http://emergency-response-svc.connected-vehicle.svc.cluster.local
+    timeout_ms: 200
+    critical: true
+  - name: remote-start-svc
+    endpoint: http://remote-start-svc.connected-vehicle.svc.cluster.local
+    timeout_ms: 500
+
+monitoring:
+  metrics_endpoint: http://prometheus.siriusxm-internal:9090
+  dashboard: https://grafana.siriusxm-internal/d/telemetry
+  on_call_slack: "#connected-vehicle-alerts"

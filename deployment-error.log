@@ -1,0 +1,37 @@
+=======================================================================
+SIRIUSXM CONNECTED VEHICLE — TELEMETRY INGEST SERVICE
+Production Deployment Log — Release v3.2.0
+Deploy time: 2025-06-30 11:52pm ET
+=======================================================================
+
+[2025-07-01 02:01:14] INFO  telemetry-ingest-svc: service started — schema v3.2, strict validation enabled
+[2025-07-01 02:01:15] INFO  telemetry-ingest-svc: connected to upstream vehicle event stream
+[2025-07-01 02:01:15] INFO  telemetry-ingest-svc: downstream services reachable — vehicle-command-svc, remote-start-svc, emergency-response-svc
+
+[2025-07-01 02:14:28] INFO  telemetry-ingest-svc: processing batch #4471 — 2,300 vehicle events received
+
+[2025-07-01 02:14:31] ERROR telemetry-ingest-svc: message parse failed — unexpected field 'battery_voltage_mv' in schema v3.2
+[2025-07-01 02:14:31] ERROR telemetry-ingest-svc: vehicle_type 'PHEV' not recognised — strict validation rejected 1,847 events
+[2025-07-01 02:14:31] ERROR telemetry-ingest-svc: 1,847 events dropped to dead letter queue — schema mismatch on vehicle_type PHEV
+[2025-07-01 02:14:32] WARN  telemetry-ingest-svc: pipeline lag 4,200ms — exceeds SLA threshold of 1,000ms
+[2025-07-01 02:14:33] ERROR telemetry-ingest-svc: GPS coordinates missing for 312 vehicles — alert suppressed (alert_suppression.missing_gps=true)
+[2025-07-01 02:14:33] WARN  telemetry-ingest-svc: emergency-response-svc received 0 location updates for 312 vehicles in last 60s
+[2025-07-01 02:14:35] ERROR telemetry-ingest-svc: dead letter queue at 94% capacity (9,400/10,000) — manual intervention required
+[2025-07-01 02:14:36] ERROR telemetry-ingest-svc: remote-start-svc: 312 pending commands blocked — vehicle session state unknown
+[2025-07-01 02:14:38] FATAL telemetry-ingest-svc: downstream cascade detected — vehicle-command-svc reporting degraded state
+[2025-07-01 02:14:39] FATAL telemetry-ingest-svc: shutting down — SLA breach threshold exceeded, manual review required
+
+=======================================================================
+POST-DEPLOY HEALTH CHECK SUMMARY
+=======================================================================
+  telemetry-ingest-svc     ❌ DOWN
+  vehicle-command-svc      ⚠️  DEGRADED
+  remote-start-svc         ⚠️  DEGRADED — 312 commands queued, unprocessed
+  emergency-response-svc   ⚠️  DEGRADED — location data missing for 312 vehicles
+  dead-letter-queue        ❌ NEAR CAPACITY (94%)
+
+=======================================================================
+AFFECTED VEHICLES: ~1,847 PHEV vehicles unable to send telemetry
+SAFETY CONCERN: 312 vehicles with no GPS signal — alerts suppressed
+ON-CALL ENGINEER: paged at 02:14:40 ET
+=======================================================================
